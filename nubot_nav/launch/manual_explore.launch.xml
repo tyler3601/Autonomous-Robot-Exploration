@@ -1,7 +1,8 @@
 <launch>
   <include file="$(find-pkg-share nubot)/launch/simulate.launch.xml">
-    <arg name="use_rviz" value="true" />
-    <arg name="world" value="nubot_world.sdf" />
+    <!-- Set rviz to false to use own configuration of it -->
+    <arg name="use_rviz" value="false" />
+    <arg name="world" value="nubot_simple.sdf" />
   </include>
 
   <!-- Start SLAM and Nav2 nodes (and overturn some default values)-->
@@ -10,4 +11,11 @@
     <arg name="use_sim_time" value="true"/>
     <arg name="params_file" value="$(find-pkg-share nubot_nav)/config/nav2_params.yaml" />
   </include>
+
+  <!-- Start Rviz (ROS executable)-->
+  <!-- Load the saved rviz config file as cmd line arg.-->
+  <node pkg="rviz2" exec="rviz2" name="rviz" args="-d $(find-pkg-share nubot_nav)/config/navigation.rviz">
+    <param name="use_sim_time" value="true"/>
+
+  </node>
 </launch>
