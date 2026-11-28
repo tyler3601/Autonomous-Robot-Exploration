@@ -22,7 +22,7 @@ using the 2D Goal Pose tool in RViz.
 
 ### Video Demonstration
 
-[Manual Exploration Video](videos/manual_exploration.mp4)
+https://github.com/user-attachments/assets/94d7edbe-ae3b-4d53-b1e7-f2e83de7380e
 
 ## Autonomous Exploration
 
