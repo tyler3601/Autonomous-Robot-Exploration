@@ -1,0 +1,24 @@
+[1] Google Search AI Overview (Gemini, version not disclosed).
+    Google. Used On: 11/28/2026.
+    Summary with AI Transcript: transcripts/google_reshape.md
+    Used to understand NumPy reshaping for occupancy grid
+    processing in explore.py.
+
+[2] Vankley, private communication, Nov. 2026.
+    Provided assistance with implementing ROS 2 visualization
+    markers to display frontier cells in RViz.
+
+[3] M. Keidar and G. A. Kaminka, "Robot Exploration
+    with Fast Frontier Detection: Theory and Experiments,"
+    in Proc. 11th International Conference on Autonomous
+    Agents and Multiagent Systems (AAMAS), 2012.
+    Accessed: 11/28/2026.
+    https://u.cs.biu.ac.il/~kaminkg/Publications/papers/aamas12matan.pdf
+
+    Section 3.2, Algorithm 1, used to understand BFS-based
+    grouping of connected frontier cells into regions.
+
+[4] OpenAI, ChatGPT (GPT-6.2), November 29, 2026.
+Provided guidance on visualizing frontier regions in RViz
+using ColorRGBA messages, randomized RGB values, and
+per-point colors in visualization_msgs/Marker.
