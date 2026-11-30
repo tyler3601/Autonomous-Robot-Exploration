@@ -22,3 +22,8 @@
 Provided guidance on visualizing frontier regions in RViz
 using ColorRGBA messages, randomized RGB values, and
 per-point colors in visualization_msgs/Marker.
+
+[5] Open Navigation, Nav2 API Documentation,
+NavigateToPose Action, ROS 2 Lyrical.
+https://api.nav2.org/actions/lyrical/navigatetopose.html
+Accessed November 29, 2026.

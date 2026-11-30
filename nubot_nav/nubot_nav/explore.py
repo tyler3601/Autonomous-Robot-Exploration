@@ -14,9 +14,10 @@ from std_srvs.srv import Empty
 from geometry_msgs.msg import Point 
 from visualization_msgs.msg import Marker
 from nav_msgs.msg import OccupancyGrid
+from rclpy.action import ActionClient
+from nav2_msgs.action import NavigateToPose
 
 
-#https://docs.ros.org/en/noetic/api/nav_msgs/html/msg/OccupancyGrid.html
 class Explore(Node):
     """
     Explore Node.
@@ -39,6 +40,7 @@ class Explore(Node):
         self._sub = self.create_subscription(OccupancyGrid, '/map', self.map_callback, 10)
         self._pub = self.create_publisher(Point, '/destination', 10)
         self.frontier_pub = self.create_publisher(Marker, "/frontiers", 10)
+        self.nav_client = ActionClient(self, NavigateToPose, '/navigate_to_pose')
         self.get_logger().info("Publishers and subscribers initialized")
     
     def map_callback(self, msg):
@@ -52,8 +54,11 @@ class Explore(Node):
 
         # Extract data 
         map = np.array(self.grid).reshape(-1, self.width)
+
+        # Call Helper Functions
         frontier_cells = self.frontier(map)
         frontier_regions = self.group_frontiers(frontier_cells)
+        centroids = self.find_centroids(frontier_regions)
 
         #DEBUG BEGIN
         print("Number of frontier cells:", len(frontier_cells))
@@ -71,6 +76,23 @@ class Explore(Node):
 
         #Viusalize in Rviz
         self.publish_frontier_regions(frontier_regions, msg)
+
+    def send_goal(self, x, y):
+        goal_msg = NavigateToPose.Goal()
+        goal_msg.pose.header.frame_id = 'map'
+        goal_msg.pose.header.stamp = self.get_clock().now().to_msg()
+        goal_msg.pose.pose.position.x = float(x)
+        goal_msg.pose.pose.position.y = float(y)
+        goal_msg.pose.pose.orientation.w = 1.0
+        
+        self.nav_client.wait_for_server()
+        future = self.nav_client.send_goal_async(
+            goal_msg, feedback_callback=self.feedback_callback)
+        return future
+        
+    def feedback_callback(self, feedback_msg):
+        feedback = feedback_msg.feedback
+        self.get_logger().info(f'Distance left: {feedback.distance_remaining}')
 
     def frontier(self,map):
         """Find frontier cells on map"""
@@ -143,10 +165,28 @@ class Explore(Node):
                         queue.append(neighbor)
 
             regions.append(curr_region)    
-        return regions        
+        return regions       
 
+    def find_centroids(self, frontier_regions):
+        """Calculate the centroid of each frontier region - use to determine where to explore next"""
 
+        centroids = []
 
+        for region in frontier_regions:
+
+            x_total = 0
+            y_total = 0
+            for x,y in region:
+                x_total += x
+                y_total += y
+
+            center_x = x_total / len(region)
+            center_y = y_total / len(region)
+            centroids.append((center_x,center_y))
+
+        return centroids
+
+            
     def publish_frontier_cells(self, frontiers, msg):
         """Publish frontier regions for visualization in rviz"""
         marker = Marker()
@@ -235,6 +275,10 @@ def main(args=None):
     try:
         with rclpy.init(args=args):
             node = Explore()
+
+            #test
+            node.send_goal(2.0, 1.0)
+
             rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
