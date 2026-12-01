@@ -27,3 +27,8 @@ per-point colors in visualization_msgs/Marker.
 NavigateToPose Action, ROS 2 Lyrical.
 https://api.nav2.org/actions/lyrical/navigatetopose.html
 Accessed November 29, 2026.
+
+[6] OpenAI, ChatGPT (GPT-6.2), November 30, 2026.
+    Assisted in implementing ROS2 action callbacks to handle
+    navigation goal acceptance and completion, allowing the
+    robot to autonomously select subsequent frontier goals.

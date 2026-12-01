@@ -46,6 +46,8 @@ class Explore(Node):
         self.frontier_pub = self.create_publisher(Marker, "/frontiers", 10)
         self.nav_client = ActionClient(self, NavigateToPose, '/navigate_to_pose')
         self.get_logger().info("Publishers and subscribers initialized")
+        # Keep track if we havae outstanding goal (False -> ready for new goal)
+        self.navigating = False
 
         # The buffer stores received tf frames
         self.buffer = Buffer()
@@ -68,22 +70,44 @@ class Explore(Node):
         frontier_regions = self.group_frontiers(frontier_cells)
         centroids = self.find_centroids(frontier_regions)
 
+
         #GOAL
-        goal = self.closest_frontier_cells(frontier_regions, centroids,map)
-        print("Selected goal:", goal)
+        if self.navigating == False:
 
-        #DEBUG BEGIN
-        #print("Number of frontier cells:", len(frontier_cells))
-        #print("Number of frontier regions:", len(frontier_regions))
-        #total = 0
-        #for region in frontier_regions:
-            #total += len(region)
+            goal = self.closest_frontier_cells(frontier_regions, centroids,map)
+            print("Selected goal:", goal)
 
-        #print("Total grouped cells:", total)
-        # DEBUG END
+            if goal is not None:
+                goal_x,goal_y = goal
+
+                # check if nav2 is ready
+                if self.nav_client.server_is_ready():
+                    self.navigating = True
+                    self.send_goal(goal_x, goal_y)
+
 
         #Viusalize in Rviz
         self.publish_frontier_regions(frontier_regions, msg)
+
+    # BEGIN_CITATION [6 ]
+    def goal_response_callback(self, future):
+
+        goal_handle = future.result()
+
+        if not goal_handle.accepted:
+            print("Goal rejected")
+            self.navigating = False
+            return
+        print("Goal accepted")
+
+        result_future = goal_handle.get_result_async()
+        result_future.add_done_callback(self.result_callback)
+
+
+    def result_callback(self, future):
+        print("Navigation finished")
+        self.navigating = False
+    # END_CITATION
 
     def send_goal(self, x, y):
         goal_msg = NavigateToPose.Goal()
@@ -93,10 +117,12 @@ class Explore(Node):
         goal_msg.pose.pose.position.y = float(y)
         goal_msg.pose.pose.orientation.w = 1.0
         
-        self.nav_client.wait_for_server()
         future = self.nav_client.send_goal_async(
-            goal_msg, feedback_callback=self.feedback_callback)
-        return future
+        goal_msg, feedback_callback=self.feedback_callback)
+
+        # BEGIN_CITATION [6]
+        future.add_done_callback(self.goal_response_callback)
+        # END_CITATION
         
     def feedback_callback(self, feedback_msg):
         feedback = feedback_msg.feedback
@@ -137,6 +163,10 @@ class Explore(Node):
         smallest_distance = 100000
         for i in range(len(centroids)):
 
+            # add region size requirement
+            if len(frontier_regions[i]) < 20:
+                continue
+
             centroid = centroids[i]
             x,y = centroid
 
@@ -145,6 +175,10 @@ class Explore(Node):
             world_y = self.map_origin_y + (y + 0.5) * self.resolution
 
             dist = math.dist(robot_position, (world_x,world_y))
+
+            #ignore centroids very close to robot
+            if dist < 0.5:
+                continue
             if dist < smallest_distance:
                 smallest_distance = dist
                 closest_centroid = centroid 
