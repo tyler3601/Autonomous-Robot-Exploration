@@ -4,6 +4,7 @@ import sys
 import numpy as np
 from collections import deque
 import random
+import math
 from std_msgs.msg import ColorRGBA
 
 from example_interfaces.msg import Int64
@@ -16,6 +17,9 @@ from visualization_msgs.msg import Marker
 from nav_msgs.msg import OccupancyGrid
 from rclpy.action import ActionClient
 from nav2_msgs.action import NavigateToPose
+import tf2_ros
+from tf2_ros.buffer import Buffer
+from tf2_ros.transform_listener import TransformListener
 
 
 class Explore(Node):
@@ -42,6 +46,10 @@ class Explore(Node):
         self.frontier_pub = self.create_publisher(Marker, "/frontiers", 10)
         self.nav_client = ActionClient(self, NavigateToPose, '/navigate_to_pose')
         self.get_logger().info("Publishers and subscribers initialized")
+
+        # The buffer stores received tf frames
+        self.buffer = Buffer()
+        self.listener = TransformListener(self.buffer, self)
     
     def map_callback(self, msg):
         """Map Callback"""
@@ -60,18 +68,18 @@ class Explore(Node):
         frontier_regions = self.group_frontiers(frontier_cells)
         centroids = self.find_centroids(frontier_regions)
 
+        #GOAL
+        goal = self.closest_frontier_cells(frontier_regions, centroids,map)
+        print("Selected goal:", goal)
+
         #DEBUG BEGIN
-        print("Number of frontier cells:", len(frontier_cells))
-        print("Number of frontier regions:", len(frontier_regions))
-        if frontier_regions:
-            print("Largest region:", max(len(region) for region in frontier_regions))
+        #print("Number of frontier cells:", len(frontier_cells))
+        #print("Number of frontier regions:", len(frontier_regions))
+        #total = 0
+        #for region in frontier_regions:
+            #total += len(region)
 
-        total = 0
-
-        for region in frontier_regions:
-            total += len(region)
-
-        print("Total grouped cells:", total)
+        #print("Total grouped cells:", total)
         # DEBUG END
 
         #Viusalize in Rviz
@@ -93,6 +101,85 @@ class Explore(Node):
     def feedback_callback(self, feedback_msg):
         feedback = feedback_msg.feedback
         self.get_logger().info(f'Distance left: {feedback.distance_remaining}')
+
+    def get_robot_position(self):
+        """Retrieve robot poistion in map frame"""
+        try:
+            trans = self.buffer.lookup_transform('map', 'base_footprint', rclpy.time.Time())
+
+            robot_x = trans.transform.translation.x
+            robot_y = trans.transform.translation.y
+
+            return robot_x, robot_y
+        
+        except tf2_ros.LookupException as e:
+            # the frames don't exist yet
+            self.get_logger().info(f'Lookup exception: {e}')
+        except tf2_ros.ConnectivityException as e:
+            # the tf tree has a disconnection
+            self.get_logger().info(f'Connectivity exception: {e}')
+        except tf2_ros.ExtrapolationException as e:
+            # the times are two far apart to extrapolate
+            self.get_logger().info(f'Extrapolation exception: {e}')
+
+        return None
+
+    def closest_frontier_cells(self, frontier_regions, centroids, map):
+        """Find frontier cell closest to each centroid"""
+
+        robot_position = self.get_robot_position()
+
+        if robot_position == None:
+            return None
+
+        # first find closest region
+        closest_centroid = None 
+        smallest_distance = 100000
+        for i in range(len(centroids)):
+
+            centroid = centroids[i]
+            x,y = centroid
+
+            # Convert grid coordinates to world coordinates
+            world_x = self.map_origin_x + (x + 0.5) * self.resolution
+            world_y = self.map_origin_y + (y + 0.5) * self.resolution
+
+            dist = math.dist(robot_position, (world_x,world_y))
+            if dist < smallest_distance:
+                smallest_distance = dist
+                closest_centroid = centroid 
+                closest_region = frontier_regions[i]
+
+        # now check if that closest centroid is actually free
+        if closest_centroid is None:
+            return None
+        
+        x,y = closest_centroid
+        x = round(x)
+        y=round(y)
+        if map[y][x] == 0:
+            goal_x = self.map_origin_x + (x + 0.5) * self.resolution
+            goal_y = self.map_origin_y + (y + 0.5) * self.resolution
+            return goal_x, goal_y
+
+        # if not, find closest cell that is free
+        # check our frontier region of cells (pick closet)
+        else:
+            closest_distance = 1000000
+            closest_cell = None
+
+            for cell in closest_region:
+                dist = math.dist(cell, closest_centroid)
+                if dist < closest_distance:
+                    closest_distance = dist
+                    closest_cell = cell
+            
+            x,y = closest_cell
+            goal_x = self.map_origin_x + (x + 0.5) * self.resolution
+            goal_y = self.map_origin_y + (y + 0.5) * self.resolution
+            return goal_x, goal_y
+
+
 
     def frontier(self,map):
         """Find frontier cells on map"""
@@ -277,7 +364,7 @@ def main(args=None):
             node = Explore()
 
             #test
-            node.send_goal(2.0, 1.0)
+            #node.send_goal(2.0, 1.0)
 
             rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
