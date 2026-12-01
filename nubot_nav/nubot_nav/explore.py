@@ -164,7 +164,7 @@ class Explore(Node):
         for i in range(len(centroids)):
 
             # add region size requirement
-            if len(frontier_regions[i]) < 20:
+            if len(frontier_regions[i]) < 5:
                 continue
 
             centroid = centroids[i]
