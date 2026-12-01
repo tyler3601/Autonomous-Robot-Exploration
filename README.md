@@ -25,6 +25,9 @@ ros2 launch nubot_nav manual_explore.launch.xml
 Use the 2D Goal Pose tool in RViz to navigate the robot and explore
 the environment.
 
+Manual Video Demo:
+
+https://github.com/user-attachments/assets/75d134e4-6d29-4307-ac2c-53696e82f3a1
 
 
 ## Autonomous Exploration
@@ -50,4 +53,10 @@ I used a marker in Rviz to that these can be visaulized.
 Finally, the centroid of each region is calculated and the largest 
 region is selected. I also filtered out small regions and goals
 very close to the robot. At first I was selecting frontier regions that 
+
+Autonomous Video Demo:
+
+https://github.com/user-attachments/assets/d9fd759b-a576-4bbd-9312-a61277e5d9ec
+
+
 
