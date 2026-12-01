@@ -1,29 +1,53 @@
-# Homework 4 - Autonomous Robot Exploration
-
-**Author:** Tyler Moran
+# HW4 - Mobile Robot Exploration
 
 ## Overview
 
-This project uses ROS 2, Nav2, and SLAM Toolbox to map
-and explore an environment using the
-simulated nubot robot in Gazebo.
+This project uses Nav2 and SLAM Toolbox to perform manual and
+autonomous exploration of a simulated environment using the nubot robot.
 
+## Build
+
+From the workspace directory:
+
+```bash
+colcon build --symlink-install
+source install/setup.bash
+```
 
 ## Manual Exploration
 
-Launch the simulation, Nav2, SLAM Toolbox, and RViz:
+Use:
 
 ```bash
 ros2 launch nubot_nav manual_explore.launch.xml
 ```
 
-The robot can be manually navigated through the environment
-using the 2D Goal Pose tool in RViz. 
+Use the 2D Goal Pose tool in RViz to navigate the robot and explore
+the environment.
 
-### Video Demonstration
 
-https://github.com/user-attachments/assets/94d7edbe-ae3b-4d53-b1e7-f2e83de7380e
 
 ## Autonomous Exploration
 
-In Progress
+```bash
+ros2 launch nubot_nav explore.launch.xml
+```
+
+The explore node uses frontier-based exploration to autonomously
+navigate and map the environment.
+
+### Frontier Exploration Algorithm
+
+The first step is to can the entire occupancy grid to identify free cells
+with at least one unknown neighboring cell. (These cells are considered
+frontier cells.)
+
+A breadth-first search algorithm, inspired by Keidar and Kaminka's
+paper [Robot Exploration with Fast Frontier Detection: Theory and Experiments](https://u.cs.biu.ac.il/~kaminkg/Publications/papers/aamas12matan.pdf),
+is then used to group neighboring frontier cells into distinct regions.
+I used a marker in Rviz to that these can be visaulized.
+
+Finally, the centroid of each region is calculated and the largest 
+region is selected. I also filtered out small regions and goals
+very close to the robot. At first I was selecting frontier regions that 
+

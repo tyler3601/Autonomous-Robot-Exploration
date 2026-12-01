@@ -161,6 +161,7 @@ class Explore(Node):
         # first find closest region
         closest_centroid = None 
         smallest_distance = 100000
+        largest_region = 0
         for i in range(len(centroids)):
 
             # add region size requirement
@@ -177,11 +178,12 @@ class Explore(Node):
             dist = math.dist(robot_position, (world_x,world_y))
 
             #ignore centroids very close to robot
-            if dist < 0.5:
+            if dist < 1.5:
                 continue
-            if dist < smallest_distance:
-                smallest_distance = dist
-                closest_centroid = centroid 
+            
+            if len(frontier_regions[i]) > largest_region:
+                largest_region = len(frontier_regions[i])
+                closest_centroid = centroid
                 closest_region = frontier_regions[i]
 
         # now check if that closest centroid is actually free
