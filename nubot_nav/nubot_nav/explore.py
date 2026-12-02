@@ -63,7 +63,9 @@ class Explore(Node):
         self.grid = msg.data
 
         # Extract data 
+        # BEGIN_CITATION [1]
         map = np.array(self.grid).reshape(-1, self.width)
+        # ENDCITATION 
 
         # Call Helper Functions
         frontier_cells = self.frontier(map)
@@ -110,6 +112,7 @@ class Explore(Node):
     # END_CITATION
 
     def send_goal(self, x, y):
+        # BEGIN_CITATION [5]
         goal_msg = NavigateToPose.Goal()
         goal_msg.pose.header.frame_id = 'map'
         goal_msg.pose.header.stamp = self.get_clock().now().to_msg()
@@ -119,6 +122,7 @@ class Explore(Node):
         
         future = self.nav_client.send_goal_async(
         goal_msg, feedback_callback=self.feedback_callback)
+        # END_CITATION
 
         # BEGIN_CITATION [6]
         future.add_done_callback(self.goal_response_callback)
@@ -240,6 +244,7 @@ class Explore(Node):
 
         return frontier_cells
 
+    # BEGIN_CITATION [3]
     def group_frontiers(self, frontiers_cells):
         """Group our list of frontier cells into distinct regions"""
         # Convert our list of frontier cells into a set (makes lookup faster)
@@ -288,7 +293,8 @@ class Explore(Node):
                         queue.append(neighbor)
 
             regions.append(curr_region)    
-        return regions       
+        return regions     
+    # END_CITATION  
 
     def find_centroids(self, frontier_regions):
         """Calculate the centroid of each frontier region - use to determine where to explore next"""
@@ -309,7 +315,7 @@ class Explore(Node):
 
         return centroids
 
-            
+    # BEGIN_CITATION [2]
     def publish_frontier_cells(self, frontiers, msg):
         """Publish frontier regions for visualization in rviz"""
         marker = Marker()
@@ -347,6 +353,7 @@ class Explore(Node):
             marker.points.append(point)
 
         self.frontier_pub.publish(marker)
+        # END_CITATION 
 
     def publish_frontier_regions(self, frontier_regions, msg):
         """Publish frontier regions for visualization in rviz"""
@@ -371,12 +378,14 @@ class Explore(Node):
 
         for region in frontier_regions:
 
+            # BEGIN_CITATION [4]
             # Random color for each region
             color = ColorRGBA()
             color.r = random.random()
             color.g = random.random()
             color.b = random.random()
             color.a = 1.0
+            # END_CITATION 
 
             for x, y in region:
 
