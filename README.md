@@ -41,18 +41,23 @@ navigate and map the environment.
 
 ### Frontier Exploration Algorithm
 
-The first step is to can the entire occupancy grid to identify free cells
+The first step is to scan the entire occupancy grid to identify free cells
 with at least one unknown neighboring cell. (These cells are considered
 frontier cells.)
 
 A breadth-first search algorithm, inspired by Keidar and Kaminka's
 paper [Robot Exploration with Fast Frontier Detection: Theory and Experiments](https://u.cs.biu.ac.il/~kaminkg/Publications/papers/aamas12matan.pdf),
 is then used to group neighboring frontier cells into distinct regions.
-I used a marker in Rviz to that these can be visaulized.
+I used a marker in Rviz so that these can be visaulized.
 
 Finally, the centroid of each region is calculated and the largest 
 region is selected. I also filtered out small regions and goals
-very close to the robot. At first I was selecting frontier regions that 
+very close to the robot. At first I was selecting the frontier region that was 
+closest but found better performance by selecting the region with 
+with the most frontier points.
+
+The goal pose is then sent to Nav2 and once the navigation finsishes, the process 
+repeats using the new updated map.
 
 Autonomous Video Demo:
 
