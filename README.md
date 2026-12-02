@@ -61,7 +61,10 @@ repeats using the new updated map.
 
 Autonomous Video Demo:
 
-https://github.com/user-attachments/assets/13942ce3-ab58-4fa3-92c6-83bab81c44ec
+
+https://github.com/user-attachments/assets/929cf3f8-3e6a-42e6-a30b-55c21c89cd33
+
+
 
 
 
