@@ -27,7 +27,7 @@ the environment.
 
 Manual Video Demo:
 
-[Watch Manual Exploration Demo](videos/manual_exploration.mp4)
+https://github.com/user-attachments/assets/fc667075-1d81-411b-8e2f-2383263ea634
 
 
 ## Autonomous Exploration
@@ -61,8 +61,8 @@ repeats using the new updated map.
 
 Autonomous Video Demo:
 
+https://github.com/user-attachments/assets/96febf20-8687-4c77-9627-09308cda032b
 
-[Watch Autonomous Exploration Demo](videos/autonomous_exploration.mp4)
 
 
 
