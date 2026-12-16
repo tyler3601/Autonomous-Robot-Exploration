@@ -1,4 +1,6 @@
-# HW4 - Mobile Robot Exploration
+# Autonomous Robot Exploration
+
+**Tyler Moran | Northwestern University | ME 450 Embedded Systems in Robotics**
 
 ## Overview
 
